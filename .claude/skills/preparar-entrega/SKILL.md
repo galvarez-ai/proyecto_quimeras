@@ -12,7 +12,7 @@ Recorre la lista y marca cada punto como ✅, ⚠️ (con qué falta) o ❌. Al 
 
 - [ ] `python herramientas/construir_notebook.py --comprobar` dice que el notebook está al día con el código.
 - [ ] El notebook contiene todo el código: no instala el paquete ni lo descarga de GitHub (lo comprueba `tests/test_construir_notebook.py`).
-- [ ] `notebooks/quimeras.ipynb` se ejecuta de cero con `ENTRENAR = False` (comprobado en Colab o, en su defecto, con `nbconvert --execute` en local a 64 px).
+- [ ] `notebooks/quimeras.ipynb` se ejecuta de cero con `ENTRENAR = False` (comprobado en Colab o, en su defecto, con `nbconvert --execute` en local).
 - [ ] La portada tiene los nombres de los autores y el enlace al PDF (no quedan `[Nombre 1]` ni `[enlace al PDF]`).
 - [ ] No quedan `TODO` ni `pass` provisionales en `cuaderno/`.
 - [ ] La primera celda de datos descarga AFHQ sin credenciales y comprueba los recuentos.

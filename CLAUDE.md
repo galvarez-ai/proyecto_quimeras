@@ -16,25 +16,24 @@ Responde siempre en castellano de España. El código, los comentarios y los doc
 La especificación completa, con capas, formas y parámetros, está en @docs/arquitectura.md. Lo esencial:
 
 - **Modelo principal B:** autoencoder convolucional con latente espacial **8×8×256** (sin aplanar), mezcla en el latente `z = M·zA + (1−M)·zB` y discriminador **PatchGAN** que solo juzga las mezclas.
-- **Fijo:** latente espacial 8×8, mezcla en el latente con matriz M, discriminador solo sobre mezclas, sin pooling (reducción con stride 2).
+- **Fijo:** entrada 128×128×3 (única resolución, sin copias a 64 px), latente espacial 8×8, mezcla en el latente con matriz M, discriminador solo sobre mezclas, sin pooling (reducción con stride 2).
 - **Propuesta ajustable:** kernels, canales, activaciones, normalización, máscaras concretas. Si cambias algo de esto, apúntalo en `docs/decisiones.md`.
 - **Modelos de comparación:** A (transferencia de estilo con VGG-19, sin entrenar) y C (contenido/estilo con AdaIN, solo si sobra tiempo). Baselines: mezcla de píxeles 0,5·A + 0,5·B y collage.
 - El modelo B se construye por pasos: **B1** (L1), **B2** (+ perceptual), **B3** (+ adversarial). Si B3 no converge, B2 es el resultado.
 
-Plan de experimentos E0–E8: `docs/plan_experimentos.md`.
+Plan de experimentos E0–E8 (no hay E3: el latente no se varía): `docs/plan_experimentos.md`.
 
 ## Reglas que no se rompen
 
 1. **El test es la carpeta `val` de Kaggle y no se toca** hasta las tablas finales. Hiperparámetros, parada temprana y selección de modelos se deciden con nuestra validación (500 por clase sacadas de `train`).
 2. **El clasificador que usamos como métrica se entrena solo con train.** Si viera test, la puntuación de fusión saldría inflada.
-3. **Duplicados fuera antes de partir** (pHash): nada repetido entre train y val/test.
-4. **Semilla fija en todo** (`quimeras.config.SEMILLA`): Python, NumPy, PyTorch, DataLoader y el sorteo de parejas. Las 1.500 parejas de evaluación se guardan en `results/parejas_test.csv` y se reutilizan en todos los modelos.
-5. **Aumento de datos: solo volteo horizontal.** Nada de rotaciones, recortes ni cambios de color: rompen la alineación de las caras de la que depende la mezcla por regiones.
-6. **Rango [−1, 1]** en todas las imágenes que entran o salen del generador y del discriminador. ImageNet mean/std solo a la entrada de VGG, ResNet e Inception.
-7. **Nada de rutas absolutas ni credenciales** en el código. La descarga usa `kagglehub` sin `kaggle.json`.
-8. Cualquier número que vaya al PDF tiene que salir de un CSV en `results/` generado por código, nunca copiado a mano.
-9. **`notebooks/quimeras.ipynb` no se edita a mano.** Se cambia el código en `src/quimeras/` o `cuaderno/` y se regenera con `python herramientas/construir_notebook.py`.
-10. **En `src/quimeras/`, los imports internos son siempre `from quimeras.modulo import nombre`**, al principio del módulo. Nunca `import quimeras.x` ni `from quimeras import modulo`: en el notebook todo comparte el mismo espacio de nombres y `config.SEMILLA` no existiría. Tampoco uses `__file__` sin comprobar que existe.
+3. **Semilla fija en todo** (`quimeras.config.SEMILLA`): Python, NumPy, PyTorch, DataLoader y el sorteo de parejas. Las listas de archivos se ordenan siempre con `sorted()`. Las 1.500 parejas de evaluación se guardan en `results/parejas_test.csv` y se reutilizan en todos los modelos.
+4. **Aumento de datos: solo volteo horizontal.** Nada de rotaciones, recortes ni cambios de color: rompen la alineación de las caras de la que depende la mezcla por regiones.
+5. **Rango [−1, 1]** en todas las imágenes que entran o salen del generador y del discriminador. ImageNet mean/std solo a la entrada de VGG, ResNet e Inception.
+6. **Nada de rutas absolutas ni credenciales** en el código. La descarga usa `kagglehub` sin `kaggle.json`. Única excepción: el punto de montaje de Drive en `cuaderno/02_drive.py`.
+7. Cualquier número que vaya al PDF tiene que salir de un CSV en `results/` generado por código, nunca copiado a mano.
+8. **`notebooks/quimeras.ipynb` no se edita a mano.** Se cambia el código en `src/quimeras/` o `cuaderno/` y se regenera con `python herramientas/construir_notebook.py`.
+9. **En `src/quimeras/`, los imports internos son siempre `from quimeras.modulo import nombre`**, al principio del módulo. Nunca `import quimeras.x` ni `from quimeras import modulo`: en el notebook todo comparte el mismo espacio de nombres y `config.SEMILLA` no existiría. Tampoco uses `__file__` sin comprobar que existe.
 
 ## Estructura
 
@@ -59,7 +58,7 @@ pytest -q                      # tests (CPU, deben tardar < 30 s)
 pytest -q tests/test_modelos.py
 ruff check src tests           # lint
 ruff format src tests          # formato (el hook lo hace solo al editar)
-python -m quimeras.entrenamiento --config configs/base.yaml --resolucion 64 --epocas 1   # prueba de humo
+python -m quimeras.entrenamiento --config configs/base.yaml --epocas 1 --max-lotes 2   # prueba de humo
 python herramientas/construir_notebook.py               # regenerar el notebook de entrega
 python herramientas/construir_notebook.py --comprobar   # ¿está al día con el código?
 ```
@@ -77,7 +76,7 @@ python herramientas/construir_notebook.py --comprobar   # ¿está al día con el
 - Escribe o amplía los tests antes que el código cuando toque formas, rangos o particiones.
 - Todo lo que entrena debe poder reanudarse: checkpoint por época (pesos, optimizadores, época, estado del RNG) y una función que reanude desde el último.
 - Mantén los tests en CPU y con tensores pequeños. Nada de descargar el dataset en los tests.
-- Las tareas largas de GPU se ejecutan en Colab, no aquí. Aquí se desarrolla y se prueba con `--resolucion 64 --epocas 1` y pocos lotes.
+- Las tareas largas de GPU se ejecutan en Colab, no aquí. Aquí se desarrolla y se prueba con `--epocas 1 --max-lotes 2`.
 - Cuando añadas una dependencia, añádela a `pyproject.toml` y, si Colab no la trae, también a la línea `# !pip install` de `cuaderno/01_entorno.py`.
 - Los tiempos de GPU del plan son estimaciones. Cuando midáis uno real, actualiza `docs/plan_experimentos.md`.
 

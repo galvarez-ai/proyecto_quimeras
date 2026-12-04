@@ -12,8 +12,7 @@ SEMILLA = 42
 DATASET_KAGGLE = "andrewmvd/animal-faces"
 CLASES = ("cat", "dog", "wild")
 RESOLUCION_ORIGINAL = 512
-RESOLUCION = 128
-RESOLUCION_BARRIDOS = 64
+RESOLUCION = 128  # única resolución: entrada 128×128×3, latente 8×8×256
 VALIDACION_POR_CLASE = 500  # sacadas de la carpeta train de Kaggle, estratificado
 PAREJAS_TEST_POR_COMBINACION = 500  # gato-perro, gato-salvaje, perro-salvaje → 1.500
 

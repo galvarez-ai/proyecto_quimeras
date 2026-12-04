@@ -16,8 +16,7 @@ Al **generar**, solo intervienen codificador, mezcla y decodificador. El discrim
 
 | Paso | Qué | Estado |
 | --- | --- | --- |
-| Redimensionado | 512 → 128 px, bicúbico con antialiasing, una sola vez, caché `uint8` | fijo |
-| Copia a 64 px | Para los barridos de hiperparámetros | fijo |
+| Redimensionado | 512 → 128 px, bicúbico con antialiasing, una sola vez, caché `uint8`. Es la única resolución: no hay copia a 64 px | **fijo** |
 | Normalización | `x / 127.5 − 1` → [−1, 1]; inversa `(x + 1) · 127.5` | **fijo** |
 | Aumento | Volteo horizontal, p = 0,5. Nada más | **fijo** |
 
@@ -32,7 +31,7 @@ Sin pooling. *Propuesta:* kernel 4×4, stride 2, padding 1, LeakyReLU(0,2). Batc
 | Conv 3 | 256 de 4×4×128 | 16×16×256 | 524.544 |
 | Conv 4 | 256 de 4×4×256 | **8×8×256** | 1.048.832 |
 
-**Fijo:** salida `(N, 256, 8, 8)` para entrada `(N, 3, 128, 128)`. Para entrada de 64 px la salida es `(N, 256, 4, 4)`.
+**Fijo:** entrada `(N, 3, 128, 128)` y salida `(N, 256, 8, 8)`. El tamaño del latente no se varía en ningún experimento.
 
 ## Mezcla
 
@@ -60,7 +59,7 @@ Cada bloque: upsampling ×2 de vecino más cercano + conv 3×3, stride 1, paddin
 
 ## Discriminador PatchGAN
 
-*Propuesta:* kernel 4×4, padding 1, LeakyReLU(0,2), sin activación final (la sigmoide va dentro de la pérdida, `BCEWithLogitsLoss` o hinge).
+*Propuesta:* kernel 4×4, padding 1, LeakyReLU(0,2), sin activación final (la sigmoide va dentro de la pérdida, `BCEWithLogitsLoss` o hinge). BatchNorm tras Conv 2 y Conv 3: ni en la primera (como en el codificador) ni en la última, que devuelve los logits.
 
 | Capa | Filtros | Stride | Salida | Parámetros |
 | --- | --- | --- | --- | --- |
@@ -69,7 +68,7 @@ Cada bloque: upsampling ×2 de vecino más cercano + conv 3×3, stride 1, paddin
 | Conv 3 | 256 de 4×4×128 | 2 | 16×16×256 | 524.544 |
 | Conv 4 | 1 de 4×4×256 | 1 | **15×15×1** | 4.097 |
 
-**Fijo:** salida `(N, 1, 15, 15)` para entrada de 128 px (`(N, 1, 7, 7)` a 64 px). Campo receptivo de cada salida: 46×46 px. Recibe caras reales y quimeras, **nunca reconstrucciones**.
+**Fijo:** salida `(N, 1, 15, 15)` para entrada de 128 px. Campo receptivo de cada salida: 46×46 px. Recibe caras reales y quimeras, **nunca reconstrucciones**.
 
 ## Pérdidas
 
@@ -81,7 +80,7 @@ Cada bloque: upsampling ×2 de vecino más cercano + conv 3×3, stride 1, paddin
 
 ## Entrenamiento (propuesta)
 
-Adam, lr 2e-4, β = (0,5, 0,999), lote 64. Barridos a 64 px y 5 épocas; modelo final a 128 px. Checkpoint por época en Drive.
+Adam, lr 2e-4, β = (0,5, 0,999), lote 64. Todo a 128 px: barridos de 5 épocas y modelo final. Checkpoint por época en Drive.
 
 ## Totales (sin normalización)
 

@@ -24,7 +24,7 @@ Antes de opinar, lee `docs/arquitectura.md` y el código implicado en `src/quime
 | Síntoma | Causas probables | Primeras pruebas |
 | --- | --- | --- |
 | Reconstrucciones borrosas | Solo L1, latente muy pequeño, peso perceptual bajo | Subir peso perceptual; comprobar latente 8×8 |
-| Mezcla = superposición de píxeles («fantasma») | Latente demasiado grande o poco comprimido; adversarial débil | Latente 4×4; más peso adversarial; máscara en vez de α |
+| Mezcla = superposición de píxeles («fantasma») | Adversarial débil; mezcla con α global | Más peso adversarial; máscara en vez de α (el latente 8×8 es fijo, no se toca) |
 | Pérdida del discriminador → 0 | Discriminador demasiado fuerte | Menos capas o canales, lr del discriminador menor, hinge, aumento solo en su entrada |
 | Pérdidas que oscilan sin converger | lr alto, desequilibrio G/D | lr 1e-4, β₁ = 0,5, actualizar D una vez por cada G |
 | NaN | lr alto, log de 0, AMP sin escalado | `BCEWithLogitsLoss`, `GradScaler`, recorte de gradiente |
@@ -32,7 +32,7 @@ Antes de opinar, lee `docs/arquitectura.md` y el código implicado en `src/quime
 | Train baja, val sube | Sobreajuste | Parada temprana por val, menos canales, mantener volteo |
 | Todas las mezclas iguales | Colapso de modos | Revisar que M se sortea por lote, que zA y zB son distintos |
 
-4. **Propón un plan de prueba barato:** cambia un solo factor, a 64 px, pocas épocas, y di qué esperas ver si la hipótesis es correcta. Ten en cuenta el presupuesto de GPU del plan (`docs/plan_experimentos.md`).
+4. **Propón un plan de prueba barato:** cambia un solo factor, a 128 px (la única resolución), pocas épocas, y di qué esperas ver si la hipótesis es correcta. Ten en cuenta el presupuesto de GPU del plan (`docs/plan_experimentos.md`).
 
 ## Formato de la respuesta
 

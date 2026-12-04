@@ -17,7 +17,7 @@ for nombre, red in [
     print(f"{nombre}: {sum(p.numel() for p in red.parameters()):,} parámetros")
 
 with torch.no_grad():
-    x = torch.zeros(1, 3, RESOLUCION_EJECUCION, RESOLUCION_EJECUCION, device=DISPOSITIVO)
+    x = torch.zeros(1, 3, RESOLUCION, RESOLUCION, device=DISPOSITIVO)
     z = codificador(x)
     print("Latente:", tuple(z.shape), "· Reconstrucción:", tuple(decodificador(z).shape))
     print("Salida del discriminador:", tuple(discriminador(x).shape))

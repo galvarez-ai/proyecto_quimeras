@@ -8,24 +8,24 @@ Los tiempos son **estimaciones para una T4 sin medir**. Cuando se mida uno, sust
 | --- | --- | --- | --- | --- | --- | --- |
 | E0 | Baselines | Mezcla de píxeles, collage (mitad superior de A, inferior de B) | 128 | 0 | ¿Cuál es el suelo? | `configs/e0_baselines.yaml` |
 | E1 | Modelo A, transferencia de estilo | VGG-19 sobre 300 parejas | 128 | ~1 h | ¿Basta con cambiar la textura? | `configs/e1_estilo.yaml` |
-| E2 | Modelo B, pérdidas | B1 (L1), B2 (+ perceptual), B3 (+ adversarial) | 64 | 3 × 15 min | ¿Qué aporta cada pérdida? | `configs/e2_*.yaml` |
-| E3 | Modelo B, latente | 4×4, 8×8, 16×16 | 64 | 3 × 10 min | ¿Equilibrio entre reconstruir y fusionar? | `configs/e3_*.yaml` |
+| E2 | Modelo B, pérdidas | B1 (L1), B2 (+ perceptual), B3 (+ adversarial) | 128 | 3 × ~1 h | ¿Qué aporta cada pérdida? | `configs/e2_*.yaml` |
 | E4 | Modelo B, modo de fusión | α global, máscara dura, máscara suave | 128 | 0 (mismos pesos) | ¿Qué fusión se parece más a una quimera? | — |
-| E5 | Modelo B, aumento | Con y sin volteo | 64 | 2 × 15 min | ¿Ayuda el volteo? | `configs/e5_*.yaml` |
+| E5 | Modelo B, aumento | Con y sin volteo | 128 | 2 × ~1 h | ¿Ayuda el volteo? | `configs/e5_*.yaml` |
 | E6 | Modelo B final | Mejor configuración | 128 | 1–2 h | Resultado principal del PDF | `configs/e6_final.yaml` |
 | E7 | Modelo C, contenido/estilo | Desde cero | 128 | 6–10 h | ¿Compensa el coste? Solo si E6 está cerrado antes del 20 de diciembre | `configs/e7_adain.yaml` |
 | E8 | Referencia preentrenada | StarGAN v2 oficial, solo inferencia | 256 → 128 | ~10 min | ¿A qué distancia estamos del techo? | — |
 
-## Hiperparámetros a explorar (a 64 px, 5 épocas, un factor cada vez)
+No hay E3: el antiguo barrido del tamaño del latente se eliminó porque el latente es fijo (8×8×256 con entrada de 128×128×3). Se conserva la numeración para no romper referencias; ver `docs/decisiones.md`.
+
+## Hiperparámetros a explorar (a 128 px, 5 épocas, un factor cada vez)
 
 | Hiperparámetro | Valores |
 | --- | --- |
-| Tamaño del latente | 4×4, 8×8, 16×16 |
 | Peso de la perceptual | 0, 0,1, 1 |
 | Peso de la adversarial | 0, 0,1, 0,5 |
 | Canales base | 32, 64 |
 
-Fijos: Adam lr 2e-4, β₁ = 0,5, lote 64. Intervalos por bootstrap sobre las 1.500 parejas; el modelo final se repite con 3 semillas a 64 px.
+Fijos: Adam lr 2e-4, β₁ = 0,5, lote 64. Intervalos por bootstrap sobre las 1.500 parejas; el modelo final se repite con 3 semillas a 128 px.
 
 ## Métricas
 

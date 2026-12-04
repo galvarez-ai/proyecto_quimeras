@@ -1,7 +1,7 @@
 ---
 name: nuevo-experimento
 description: Crear, ejecutar o registrar un experimento del plan E0–E8 (config YAML, entrenamiento reanudable y fila en results/metricas.csv). Úsalo cuando se pida lanzar, preparar o añadir un experimento, una variante o un barrido de hiperparámetros.
-argument-hint: "[ID del experimento, p. ej. E3, y variante]"
+argument-hint: "[ID del experimento, p. ej. E2, y variante]"
 ---
 
 # Nuevo experimento
@@ -16,7 +16,7 @@ Sigue estos pasos en orden. Si el experimento pedido no está en `docs/plan_expe
 ## 2. Config
 
 - Crea `configs/<id>_<variante>.yaml` partiendo de `configs/base.yaml`. **Cambia un solo factor** respecto a la base (salvo E6, que combina los ganadores).
-- Campos obligatorios: `experimento`, `variante`, `semilla`, `resolucion`, `epocas`, `lote`, `perdidas` (pesos de l1, perceptual, adversarial), `latente`, `canales_base`, `aumento`, `modo_mezcla`.
+- Campos obligatorios, con la misma estructura que `base.yaml`: `experimento`, `variante`, `semilla`; `datos.resolucion` (siempre 128), `datos.aumento`, `datos.lote`; `modelo.canales_base`; `mezcla.modos` (probabilidad de cada modo al entrenar); `perdidas.l1`, `perdidas.perceptual`, `perdidas.adversarial`; `optimizador.*`; `entrenamiento.epocas`. El latente no se configura: es fijo (8×8×256). El modo de fusión de E4 no es un campo de entrenamiento, porque E4 reutiliza los pesos.
 - Nombre del directorio de salida: `outputs/<experimento>_<variante>_s<semilla>/`.
 
 ## 3. Prueba de humo local (CPU)
@@ -24,7 +24,7 @@ Sigue estos pasos en orden. Si el experimento pedido no está en `docs/plan_expe
 Antes de mandar nada a Colab:
 
 ```bash
-python -m quimeras.entrenamiento --config configs/<archivo>.yaml --resolucion 64 --epocas 1 --max-lotes 5
+python -m quimeras.entrenamiento --config configs/<archivo>.yaml --epocas 1 --max-lotes 2
 ```
 
 Debe terminar sin errores, escribir un checkpoint y poder reanudarse (`--reanudar`). Si falla, arréglalo aquí.

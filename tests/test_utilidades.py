@@ -2,7 +2,7 @@
 
 import torch
 
-from quimeras.utilidades import desnormalizar, fijar_semilla, normalizar
+from quimeras.utilidades import desnormalizar, fijar_semilla, normalizar, semilla_trabajador
 
 
 def test_normalizar_lleva_0_255_a_menos1_1():
@@ -27,3 +27,9 @@ def test_generador_devuelto_es_determinista():
     g1 = fijar_semilla(7)
     g2 = fijar_semilla(7)
     assert torch.equal(torch.rand(3, generator=g1), torch.rand(3, generator=g2))
+
+
+def test_semilla_trabajador_no_se_sale_del_rango_de_numpy():
+    """NumPy solo acepta semillas en [0, 2³² − 1]: semilla + id no puede desbordarse."""
+    torch.manual_seed(2**32 - 1)
+    semilla_trabajador(3)

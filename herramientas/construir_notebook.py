@@ -39,9 +39,10 @@ SECCIONES: list[tuple[str, str | None]] = [
     ("cuaderno/00_portada.py", None),
     ("cuaderno/01_entorno.py", None),
     ("src/quimeras/config.py", "1. Configuración"),
+    ("cuaderno/02_drive.py", None),  # tras config.py: redirige DIR_CHECKPOINTS a Drive
     (CONFIGS, "2. Configuraciones de los experimentos"),
     ("src/quimeras/utilidades.py", "3. Utilidades: semillas y normalización"),
-    ("src/quimeras/datos.py", "4. Datos: descarga, limpieza y particiones"),
+    ("src/quimeras/datos.py", "4. Datos: descarga, particiones y caché"),
     ("cuaderno/10_datos.py", None),
     ("src/quimeras/modelos.py", "5. Modelos: codificador, mezcla, decodificador y discriminador"),
     ("cuaderno/20_modelos.py", None),
