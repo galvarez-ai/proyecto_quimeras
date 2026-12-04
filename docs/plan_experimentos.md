@@ -40,4 +40,6 @@ Fijos: Adam lr 2e-4, β₁ = 0,5, lote 64. Intervalos por bootstrap sobre las 1.
 
 ## Formato de resultados
 
-Cada ejecución añade una fila a `results/metricas.csv` con: `experimento, variante, semilla, resolucion, epocas, particion, F, KID, KID_std, FID, LPIPS_A, LPIPS_B, L1_rec, horas_gpu, fecha, commit`.
+Cada ejecución añade una fila a `results/metricas.csv` con: `experimento, variante, semilla, resolucion, epocas, particion, F, F_ic_bajo, F_ic_alto, KID, KID_std, FID, LPIPS_A, LPIPS_B, L1_rec, horas_gpu, fecha, commit`. `F_ic_bajo` y `F_ic_alto` son el intervalo bootstrap del 95 % de F. La escribe `quimeras.metricas.anadir_fila_metricas`; si una celda se repite, las tablas usan la última fila (`ultimas_metricas`).
+
+En las ablaciones (E2, E5) el modelo B se evalúa con la máscara suave; E4 elige en validación el modo de mayor F, y ese modo es el que se usa en test (E6). La variante «con volteo» de E5 es `e2_b3`, que ya está entrenada.

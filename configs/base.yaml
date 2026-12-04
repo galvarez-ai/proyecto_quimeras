@@ -26,6 +26,4 @@ optimizador:
   beta2: 0.999
 
 entrenamiento:
-  epocas: 5
-  checkpoint_cada: 1      # épocas
-  directorio_salida: outputs
+  epocas: 5               # barridos; el checkpoint se guarda cada época

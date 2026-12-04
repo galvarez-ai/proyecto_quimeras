@@ -58,7 +58,7 @@ pytest -q                      # tests (CPU, deben tardar < 30 s)
 pytest -q tests/test_modelos.py
 ruff check src tests           # lint
 ruff format src tests          # formato (el hook lo hace solo al editar)
-python -m quimeras.entrenamiento --config configs/base.yaml --epocas 1 --max-lotes 2   # prueba de humo
+python -m quimeras.entrenamiento --config configs/base.yaml --epocas 1 --max-lotes 2 --prueba   # prueba de humo (datos sintéticos, sin descargas)
 python herramientas/construir_notebook.py               # regenerar el notebook de entrega
 python herramientas/construir_notebook.py --comprobar   # ¿está al día con el código?
 ```
@@ -76,7 +76,7 @@ python herramientas/construir_notebook.py --comprobar   # ¿está al día con el
 - Escribe o amplía los tests antes que el código cuando toque formas, rangos o particiones.
 - Todo lo que entrena debe poder reanudarse: checkpoint por época (pesos, optimizadores, época, estado del RNG) y una función que reanude desde el último.
 - Mantén los tests en CPU y con tensores pequeños. Nada de descargar el dataset en los tests.
-- Las tareas largas de GPU se ejecutan en Colab, no aquí. Aquí se desarrolla y se prueba con `--epocas 1 --max-lotes 2`.
+- Las tareas largas de GPU se ejecutan en Colab, no aquí. Aquí se desarrolla y se prueba con `--epocas 1 --max-lotes 2 --prueba` (datos sintéticos y VGG sin preentrenar, porque desde aquí no se puede descargar AFHQ ni los pesos de `download.pytorch.org`).
 - Cuando añadas una dependencia, añádela a `pyproject.toml` y, si Colab no la trae, también a la línea `# !pip install` de `cuaderno/01_entorno.py`.
 - Los tiempos de GPU del plan son estimaciones. Cuando midáis uno real, actualiza `docs/plan_experimentos.md`.
 
