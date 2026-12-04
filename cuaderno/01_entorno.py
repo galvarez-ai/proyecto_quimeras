@@ -4,7 +4,7 @@
 # Colab ya trae PyTorch, torchvision, NumPy, pandas y matplotlib. Instalamos solo lo que falta.
 
 # %%
-# !pip install -q kagglehub imagehash "torchmetrics[image]" lpips
+# !pip install -q kagglehub "torchmetrics[image]" lpips
 
 # %%
 import torch

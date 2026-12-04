@@ -17,7 +17,6 @@ dependencies = [
     "tqdm",
     "matplotlib",
     "kagglehub",
-    "imagehash",
     "torchmetrics[image]",
     "lpips",
 ]

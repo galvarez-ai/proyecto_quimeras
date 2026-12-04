@@ -27,15 +27,15 @@ Al copiar el código se quitan los imports internos (`from quimeras.x import y`)
    - Un módulo o archivo nuevo → añádelo a `SECCIONES` en el lugar que le toque.
 2. Regenera: `python herramientas/construir_notebook.py`.
 3. Comprueba: `pytest -q tests/test_construir_notebook.py`. Verifica que el notebook es válido, que no quedan imports internos, que todas las celdas compilan y que las definiciones se ejecutan juntas sin el paquete.
-4. Si la lógica ya está implementada, ejecútalo en local con `jupyter nbconvert --to notebook --execute --output /tmp/prueba.ipynb notebooks/quimeras.ipynb`, con `RESOLUCION_EJECUCION = 64` y `ENTRENAR = False`. Si no se puede (falta GPU, datos o pesos), di qué parte no se ha probado.
+4. Si la lógica ya está implementada, ejecútalo en local con `jupyter nbconvert --to notebook --execute --output /tmp/prueba.ipynb notebooks/quimeras.ipynb` con `ENTRENAR = False`. Si no se puede (falta GPU, datos o pesos), di qué parte no se ha probado.
 
 ## Estructura que debe tener el notebook
 
 Sigue el esquema del PDF para que se puedan cruzar:
 
 1. Portada: título, autores, enlace al PDF y cómo ejecutarlo (`cuaderno/00_portada.py`).
-2. Banderas `ENTRENAR`, `RESOLUCION_EJECUCION` y `USAR_DRIVE`.
-3. Entorno: instalación de lo que no trae Colab, GPU y Drive.
+2. Banderas `ENTRENAR` y `USAR_DRIVE`.
+3. Entorno: instalación de lo que no trae Colab, GPU y Drive (los checkpoints van a Drive, `cuaderno/02_drive.py`).
 4. Una sección por módulo, cada una seguida de su celda de ejecución: configuración, datos, modelos, pérdidas, entrenamiento, evaluación y resultados.
 5. Conclusiones.
 

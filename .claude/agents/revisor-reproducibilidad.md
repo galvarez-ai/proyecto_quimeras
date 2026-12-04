@@ -14,7 +14,6 @@ No modificas archivos. Solo lees, buscas y ejecutas comandos de comprobación (`
 **Fugas de información (lo más grave)**
 - ¿Algún código lee la carpeta `val` de Kaggle (nuestro test) fuera de la evaluación final? Busca rutas, nombres de partición y llamadas en entrenamiento, selección de hiperparámetros y parada temprana.
 - ¿El clasificador de la métrica F se entrena solo con train?
-- ¿Se eliminan duplicados (pHash) antes de partir, y en la dirección correcta (se quitan de train)?
 - ¿Se calcula algún estadístico (media, desviación, normalización) usando val o test?
 - ¿Las parejas de evaluación salen de `results/parejas_test.csv` y son las mismas para todos los modelos?
 

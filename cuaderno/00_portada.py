@@ -22,5 +22,4 @@
 # %%
 # Modo de ejecución
 ENTRENAR = False  # True: reentrena desde cero (horas de GPU). False: usa los pesos publicados.
-RESOLUCION_EJECUCION = 128  # 64 para una ejecución rápida de prueba
 USAR_DRIVE = True  # guarda los checkpoints en Google Drive para reanudar si se corta la sesión

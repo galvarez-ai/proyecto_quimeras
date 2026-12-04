@@ -9,7 +9,7 @@
 
 # %%
 if ENTRENAR:
-    # TODO: entrenar los experimentos del plan (E2, E3, E5 y E6) con sus configuraciones
+    # TODO: entrenar los experimentos del plan (E2, E5 y E6) con sus configuraciones
     pass
 else:
     # TODO: descargar los pesos publicados desde una URL fija y comprobar su hash

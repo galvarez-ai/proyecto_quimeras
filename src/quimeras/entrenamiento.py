@@ -1,8 +1,8 @@
 """Bucle de entrenamiento reanudable del modelo B.
 
 Uso previsto:
-    python -m quimeras.entrenamiento --config configs/base.yaml --resolucion 64 --epocas 1 \
-        [--max-lotes 5] [--reanudar]
+    python -m quimeras.entrenamiento --config configs/base.yaml --epocas 1 \
+        [--max-lotes 2] [--reanudar]
 
 Requisitos:
 - Checkpoint por época con pesos, optimizadores, época y estado de los RNG.

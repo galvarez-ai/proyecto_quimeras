@@ -41,6 +41,7 @@ class DiscriminadorPatchGAN(nn.Module):
     """PatchGAN de 4 conv 4×4 (strides 2, 2, 2, 1): (N, 3, 128, 128) → (N, 1, 15, 15) logits.
 
     Sin activación final: la sigmoide va dentro de la pérdida. Cada salida juzga un parche de 46×46 px.
+    BatchNorm tras la segunda y la tercera conv (ni en la primera ni en la de los logits).
     """
 
     def __init__(self, canales_base: int = 64) -> None:

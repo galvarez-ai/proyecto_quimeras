@@ -39,11 +39,6 @@ class TestCodificador:
             z = codificador(_entrada(128))
         assert z.shape == (LOTE, 256, 8, 8)
 
-    def test_latente_4x4_a_64px(self, codificador):
-        with torch.no_grad():
-            z = codificador(_entrada(64))
-        assert z.shape == (LOTE, 256, 4, 4)
-
     def test_sin_pooling(self, codificador):
         capas_pooling = [
             m
@@ -76,11 +71,6 @@ class TestDiscriminador:
         with torch.no_grad():
             d = discriminador(_entrada(128))
         assert d.shape == (LOTE, 1, 15, 15)
-
-    def test_matriz_7x7_a_64px(self, discriminador):
-        with torch.no_grad():
-            d = discriminador(_entrada(64))
-        assert d.shape == (LOTE, 1, 7, 7)
 
     def test_devuelve_logits_sin_acotar(self, discriminador):
         """Sin sigmoide final: la sigmoide va dentro de la pérdida."""

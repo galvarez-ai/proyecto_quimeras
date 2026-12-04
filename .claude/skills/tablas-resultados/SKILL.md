@@ -9,7 +9,7 @@ Los números del PDF salen **siempre** de `results/*.csv` mediante código. Nunc
 
 ## Pasos
 
-1. Lee `results/metricas.csv`. Filtra por la partición que corresponda: las tablas finales usan `particion == "test"`; las de ablación (E2, E3, E5) pueden usar validación, y se indica en el pie.
+1. Lee `results/metricas.csv`. Filtra por la partición que corresponda: las tablas finales usan `particion == "test"`; las de ablación (E2, E5) pueden usar validación, y se indica en el pie.
 2. Genera el `.tex` con un script en `src/quimeras/informe.py` (créalo si no existe), no a mano. Salida en `outputs/tablas/<nombre>.tex`.
 3. Formato:
    - `booktabs` (`\toprule`, `\midrule`, `\bottomrule`), sin líneas verticales.
@@ -25,7 +25,6 @@ Los números del PDF salen **siempre** de `results/*.csv` mediante código. Nunc
 | --- | --- | --- |
 | Comparación principal | Mezcla de píxeles, collage, A, B final, (C), StarGAN v2 | F ↑, KID ↓, LPIPS_A, LPIPS_B, horas GPU |
 | Ablación de pérdidas (E2) | B1, B2, B3 | F, KID, L1 rec |
-| Tamaño del latente (E3) | 4×4, 8×8, 16×16 | F, KID, L1 rec |
 | Modos de fusión (E4) | α, máscara dura, máscara suave | F, KID |
 | Aumento (E5) | Con y sin volteo | KID, brecha L1 train–val |
 
