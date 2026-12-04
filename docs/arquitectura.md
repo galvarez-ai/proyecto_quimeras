@@ -46,7 +46,7 @@ z = M ⊙ zA + (1 − M) ⊙ zB
 
 ## Decodificador
 
-Cada bloque: upsampling ×2 de vecino más cercano + conv 3×3, stride 1, padding 1. Sin convolución transpuesta (artefactos en rejilla).
+Cada bloque: upsampling ×2 de vecino más cercano + conv 3×3, stride 1, padding 1. Sin convolución transpuesta (artefactos en rejilla). *Propuesta:* BatchNorm tras la conv de los bloques 1–3 (no en el último, que va a `tanh`).
 
 | Bloque | Tras upsampling | Filtros | Salida | Activación | Parámetros |
 | --- | --- | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ Cada bloque: upsampling ×2 de vecino más cercano + conv 3×3, stride 1, paddin
 
 ## Entrenamiento (propuesta)
 
-Adam, lr 2e-4, β = (0,5, 0,999), lote 64. Todo a 128 px: barridos de 5 épocas y modelo final. Checkpoint por época en Drive.
+Adam, lr 2e-4, β = (0,5, 0,999), lote 64. Todo a 128 px: barridos de 5 épocas y modelo final. Checkpoint por época en Drive. AMP (float16) en GPU. El discriminador se actualiza una vez por cada paso del generador, con caras reales (las A del lote) frente a quimeras con `detach()`. Se guarda como mejor modelo el de menor L1 de reconstrucción en validación.
 
 ## Totales (sin normalización)
 

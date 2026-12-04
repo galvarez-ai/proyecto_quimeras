@@ -78,7 +78,19 @@ def test_las_definiciones_se_ejecutan_sin_el_paquete(notebook):
     for celda in notebook["cells"]:
         if celda["cell_type"] == "code" and celda["metadata"].get("fuente", "").startswith("src/"):
             exec(compile(_codigo(celda), "notebook", "exec"), espacio)
-    for nombre in ("SEMILLA", "fijar_semilla", "normalizar", "Codificador", "mezclar", "descargar"):
+    for nombre in (
+        "SEMILLA",
+        "fijar_semilla",
+        "normalizar",
+        "Codificador",
+        "mezclar",
+        "descargar",
+        "DatasetParejas",
+        "PerdidaPerceptual",
+        "entrenar",
+        "evaluar_metodo",
+        "tabla_latex",
+    ):
         assert nombre in espacio, f"Falta {nombre} en el notebook"
 
 
@@ -97,3 +109,26 @@ def test_src_solo_usa_imports_de_nombres():
     prohibido = re.compile(r"^\s*(import\s+quimeras\b|from\s+quimeras\s+import\b)", re.MULTILINE)
     for archivo in (RAIZ / "src" / "quimeras").glob("*.py"):
         assert not prohibido.search(archivo.read_text(encoding="utf-8")), archivo.name
+
+
+def test_no_hay_nombres_repetidos_entre_modulos():
+    """En el notebook todos los módulos comparten espacio de nombres: un nombre repetido pisaría al otro."""
+    import ast
+
+    vistos: dict[str, str] = {}
+    for archivo in sorted((RAIZ / "src" / "quimeras").glob("*.py")):
+        for nodo in ast.parse(archivo.read_text(encoding="utf-8")).body:
+            nombres = []
+            if isinstance(nodo, ast.FunctionDef | ast.ClassDef):
+                nombres = [nodo.name]
+            elif isinstance(nodo, ast.Assign):
+                nombres = [t.id for t in nodo.targets if isinstance(t, ast.Name)]
+            elif isinstance(nodo, ast.AnnAssign) and isinstance(nodo.target, ast.Name):
+                nombres = [nodo.target.id]
+            for nombre in nombres:
+                if nombre.startswith("__"):
+                    continue
+                assert nombre not in vistos, (
+                    f"{nombre} está en {vistos.get(nombre)} y en {archivo.name}"
+                )
+                vistos[nombre] = archivo.name

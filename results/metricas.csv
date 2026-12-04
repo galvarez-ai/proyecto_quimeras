@@ -1,1 +1,1 @@
-experimento,variante,semilla,resolucion,epocas,particion,F,KID,KID_std,FID,LPIPS_A,LPIPS_B,L1_rec,horas_gpu,fecha,commit
+experimento,variante,semilla,resolucion,epocas,particion,F,F_ic_bajo,F_ic_alto,KID,KID_std,FID,LPIPS_A,LPIPS_B,L1_rec,horas_gpu,fecha,commit

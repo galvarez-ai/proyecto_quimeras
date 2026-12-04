@@ -14,6 +14,20 @@ Formato:
 
 ---
 
+## 2026-12-04 · Detalles concretados al implementar el modelo B y la evaluación
+- Contexto: la especificación dejaba como *propuesta* o sin decir varios detalles que el código necesita.
+- Decisión:
+  - Decodificador con BatchNorm tras la conv de los bloques 1–3. El codificador lleva LeakyReLU también tras la última conv, y su última capa da siempre 256 canales, aunque `canales_base` sea 32.
+  - Máscaras de entrenamiento por filas del latente: α global U(0, 1); dura, con un corte en una fila al azar; suave, con una transición lineal de 1 a 3 filas. En la mitad de los casos se invierte qué animal va arriba.
+  - Máscaras de evaluación fijas (E4): α = 0,5; dura, con las 5 filas de arriba de A; suave, con A arriba y una rampa desde la mitad.
+  - Discriminador: una actualización por paso del generador, con las caras A del lote como reales. Las reales y las quimeras pasan por separado (BatchNorm ve lotes de un solo tipo, como en pix2pix).
+  - AMP (float16) en GPU. Como «mejor modelo» se guarda el de menor L1 de reconstrucción en validación.
+  - La aleatoriedad de cada época se siembra con (semilla, época): reanudar da exactamente lo mismo que no cortar (lo comprueba un test).
+  - El clasificador ResNet-18 recibe las caras a 128 px, sin reescalar a 224. Ajuste fino de 3 épocas, Adam con lr 1e-4, solo con train.
+  - `results/metricas.csv` gana las columnas `F_ic_bajo` y `F_ic_alto` (intervalo bootstrap de F).
+- Alternativas descartadas: elegir el mejor modelo por F o KID en validación (cuesta una evaluación con Inception en cada época); ConvTranspose (lo prohíbe la especificación).
+- Evidencia: tests en CPU y una ejecución completa del notebook con datos sintéticos. Ningún número real todavía.
+
 ## 2026-12-04 · BatchNorm en el discriminador
 - Contexto: `docs/arquitectura.md` no decía qué normalización lleva el PatchGAN.
 - Decisión: BatchNorm tras Conv 2 y Conv 3. La primera no lo lleva (igual que en el codificador) y la última tampoco, porque devuelve los logits.

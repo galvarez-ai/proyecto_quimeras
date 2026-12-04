@@ -11,7 +11,13 @@ pip install -e ".[dev]"
 pytest -q
 ```
 
-Los tests de `tests/test_modelos.py` fallan hasta que se implementen los modelos: son la especificación de `docs/arquitectura.md` escrita como tests.
+Los tests de `tests/test_modelos.py` son la especificación de `docs/arquitectura.md` escrita como tests. Ningún test descarga datos ni pesos.
+
+Prueba de humo del entrenamiento, con datos sintéticos:
+
+```bash
+python -m quimeras.entrenamiento --config configs/base.yaml --epocas 1 --max-lotes 2 --prueba
+```
 
 ## El notebook de entrega
 

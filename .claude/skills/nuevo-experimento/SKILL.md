@@ -17,22 +17,22 @@ Sigue estos pasos en orden. Si el experimento pedido no está en `docs/plan_expe
 
 - Crea `configs/<id>_<variante>.yaml` partiendo de `configs/base.yaml`. **Cambia un solo factor** respecto a la base (salvo E6, que combina los ganadores).
 - Campos obligatorios, con la misma estructura que `base.yaml`: `experimento`, `variante`, `semilla`; `datos.resolucion` (siempre 128), `datos.aumento`, `datos.lote`; `modelo.canales_base`; `mezcla.modos` (probabilidad de cada modo al entrenar); `perdidas.l1`, `perdidas.perceptual`, `perdidas.adversarial`; `optimizador.*`; `entrenamiento.epocas`. El latente no se configura: es fijo (8×8×256). El modo de fusión de E4 no es un campo de entrenamiento, porque E4 reutiliza los pesos.
-- Nombre del directorio de salida: `outputs/<experimento>_<variante>_s<semilla>/`.
+- Directorio del experimento: `checkpoints/<experimento>_<variante>_s<semilla>/` (en Colab, dentro de Drive). Ahí quedan `ultimo.pt`, `mejor.pt`, `historial.csv` y `resumen.json`.
 
 ## 3. Prueba de humo local (CPU)
 
 Antes de mandar nada a Colab:
 
 ```bash
-python -m quimeras.entrenamiento --config configs/<archivo>.yaml --epocas 1 --max-lotes 2
+python -m quimeras.entrenamiento --config configs/<archivo>.yaml --epocas 1 --max-lotes 2 --prueba
 ```
 
-Debe terminar sin errores, escribir un checkpoint y poder reanudarse (`--reanudar`). Si falla, arréglalo aquí.
+Debe terminar sin errores, escribir un checkpoint y poder reanudarse: al relanzar la orden con `--epocas 2` continúa desde la época 1 (`--desde-cero` ignora los checkpoints). Si falla, arréglalo aquí.
 
 ## 4. Ejecución en Colab
 
 - La ejecución real va en Colab. Indica al usuario la celda exacta que tiene que ejecutar y el tiempo estimado del plan.
-- El checkpoint se guarda en Drive cada época. Si la sesión se corta, se relanza la misma celda con `--reanudar`.
+- El checkpoint se guarda en Drive cada época. Si la sesión se corta, basta con volver a ejecutar la misma celda: `entrenar` continúa desde `ultimo.pt`.
 
 ## 5. Registro de resultados
 
