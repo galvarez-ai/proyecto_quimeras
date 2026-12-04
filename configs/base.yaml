@@ -1,0 +1,32 @@
+# Configuración base del modelo B. Cada experimento parte de aquí y cambia un solo factor.
+experimento: base
+variante: b3
+semilla: 42
+
+datos:
+  resolucion: 64          # 64 para barridos, 128 para el modelo final
+  aumento: volteo         # volteo | ninguno
+  lote: 64
+
+modelo:
+  canales_base: 64
+  latente: 8              # lado del latente espacial a 128 px (8 → 8×8×256)
+
+mezcla:
+  # Probabilidad de cada modo al sortear M en entrenamiento
+  modos: {alfa: 0.4, mascara_dura: 0.3, mascara_suave: 0.3}
+
+perdidas:
+  l1: 1.0
+  perceptual: 0.1
+  adversarial: 0.1        # 0 → B2 (sin discriminador)
+
+optimizador:
+  lr: 2.0e-4
+  beta1: 0.5
+  beta2: 0.999
+
+entrenamiento:
+  epocas: 5
+  checkpoint_cada: 1      # épocas
+  directorio_salida: outputs

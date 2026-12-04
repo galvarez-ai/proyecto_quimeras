@@ -1,0 +1,48 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pytest:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(ruff check:*)",
+      "Bash(ruff format:*)",
+      "Bash(python -m quimeras.entrenamiento:*)",
+      "Bash(jupyter nbconvert:*)",
+      "Bash(python herramientas/construir_notebook.py:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(pip install -e:*)",
+      "Bash(pip show:*)",
+      "Bash(pip list:*)"
+    ],
+    "ask": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(pip install:*)",
+      "Edit(tests/test_modelos.py)",
+      "Edit(docs/arquitectura.md)"
+    ],
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/kaggle.json)",
+      "Edit(results/parejas_test.csv)",
+      "Edit(notebooks/quimeras.ipynb)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/formatear_python.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
