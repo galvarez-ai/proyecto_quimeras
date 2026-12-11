@@ -24,7 +24,7 @@ import yaml
 from torch.utils.data import Subset
 from tqdm.auto import tqdm
 
-from quimeras.config import DIR_CHECKPOINTS, RAIZ, SEMILLA
+from quimeras.config import DIR_CHECKPOINTS, LADO_LATENTE, RAIZ, SEMILLA
 from quimeras.datos import (
     DatasetImagenes,
     DatasetParejas,
@@ -62,13 +62,16 @@ def crear_piezas(config: dict, dispositivo: torch.device, preentrenada: bool = T
     Con peso adversarial 0 no se crea discriminador (B1 y B2); con peso perceptual 0, tampoco
     la VGG (B1). Generador y discriminador tienen optimizadores Adam separados.
     El escalador de AMP solo se activa en GPU: la T4 va mucho más rápida en float16.
+    El lado del latente sale de `modelo.lado_latente` (8 si la configuración no lo dice; E3
+    prueba 4 y 16).
     """
     canales, pesos, opt = (
         config["modelo"]["canales_base"],
         config["perdidas"],
         config["optimizador"],
     )
-    modelo = AutoencoderMezcla(canales).to(dispositivo)
+    lado = config["modelo"].get("lado_latente", LADO_LATENTE)
+    modelo = AutoencoderMezcla(canales, lado).to(dispositivo)
     discriminador = (
         DiscriminadorPatchGAN(canales).to(dispositivo) if pesos["adversarial"] > 0 else None
     )
@@ -202,9 +205,16 @@ def cargar_checkpoint(ruta: Path, piezas: dict) -> dict:
 
 
 def cargar_modelo(ruta: Path, dispositivo: torch.device) -> AutoencoderMezcla:
-    """Carga el generador (codificador + decodificador) de un checkpoint, listo para generar quimeras."""
+    """Carga el generador (codificador + decodificador) de un checkpoint, listo para generar quimeras.
+
+    Reconstruye la red con la configuración guardada en el checkpoint; los checkpoints
+    anteriores a E3 no guardan `lado_latente` y son de 8×8.
+    """
     estado = torch.load(ruta, map_location="cpu", weights_only=False)
-    modelo = AutoencoderMezcla(estado["config"]["modelo"]["canales_base"])
+    config_modelo = estado["config"]["modelo"]
+    modelo = AutoencoderMezcla(
+        config_modelo["canales_base"], config_modelo.get("lado_latente", LADO_LATENTE)
+    )
     modelo.load_state_dict(estado["modelo"])
     return modelo.to(dispositivo).eval()
 

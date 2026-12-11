@@ -96,6 +96,7 @@ def tablas_informe(metricas: pd.DataFrame, directorio: Path | None = None) -> di
 
     - comparacion: baselines y modelo B final en **test** (E0, E6).
     - ablacion_perdidas: B1, B2 y B3 en validación (E2).
+    - latente: lado del latente 4×4, 8×8 y 16×16 en validación (E3).
     - modos_fusion: α, máscara dura y máscara suave en validación (E4).
     - aumento: con y sin volteo en validación (E5).
     Cada pie dice la partición, para que nunca se mezclen cifras de validación y de test.
@@ -122,6 +123,11 @@ def tablas_informe(metricas: pd.DataFrame, directorio: Path | None = None) -> di
             metricas[validacion & (metricas["experimento"] == "e2")],
             {**fusion, "L1_rec": ("L1 rec.", "min")},
             pie.format("Validación (E2)"),
+        ),
+        "latente": (
+            metricas[validacion & (metricas["experimento"] == "e3")],
+            {**fusion, "L1_rec": ("L1 rec.", "min")},
+            pie.format("Validación (E3)"),
         ),
         "modos_fusion": (
             metricas[validacion & (metricas["experimento"] == "e4")],

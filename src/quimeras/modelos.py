@@ -7,24 +7,40 @@ tests/test_parametros.py comprueban las formas, los rangos y el número de pará
 import torch
 from torch import nn
 
-from quimeras.config import CANALES_LATENTE
+from quimeras.config import CANALES_LATENTE, LADO_LATENTE, LADOS_LATENTE, RESOLUCION
 
 MODOS_MEZCLA = ("alfa", "mascara_dura", "mascara_suave")
 
 
+def canales_ocultos(canales_base: int, lado_latente: int) -> list[int]:
+    """Filtros de las capas ocultas del codificador para un lado del latente: 64, 128 y después 256.
+
+    Cada convolución con stride 2 divide el lado entre 2, así que un latente de lado L a
+    128 px necesita log2(128 / L) reducciones: 5 para 4×4, 4 para 8×8 y 3 para 16×16 (E3).
+    La última capa da siempre los 256 canales del latente; las anteriores duplican los filtros
+    hasta 4·`canales_base`. El decodificador usa la misma lista al revés.
+    """
+    if lado_latente not in LADOS_LATENTE:
+        raise ValueError(
+            f"Lado del latente {lado_latente} no previsto; los de E3 son {LADOS_LATENTE}"
+        )
+    reducciones = (RESOLUCION // lado_latente).bit_length() - 1
+    return [canales_base * 2 ** min(i, 2) for i in range(reducciones - 1)]
+
+
 class Codificador(nn.Module):
-    """CNN de 4 capas sin pooling que comprime una cara de 128×128×3 en un latente espacial 8×8×256.
+    """CNN sin pooling que comprime una cara de 128×128×3 en un latente espacial 8×8×256 (4 capas).
 
     Cada conv 4×4 con stride 2 divide el lado entre 2 (128 → 64 → 32 → 16 → 8), así que
     reduce sin pooling y aprende cómo hacerlo. El latente conserva la disposición espacial:
     cada una de las 8×8 celdas describe una zona de la cara, y eso permite mezclar por regiones.
     Los mismos pesos codifican A y B. BatchNorm tras cada conv salvo la primera y LeakyReLU(0,2).
+    En E3, `lado_latente` = 4 o 16 añade o quita una reducción (latente 4×4×256 o 16×16×256).
     """
 
-    def __init__(self, canales_base: int = 64) -> None:
+    def __init__(self, canales_base: int = 64, lado_latente: int = LADO_LATENTE) -> None:
         super().__init__()
-        c = canales_base
-        canales = [3, c, 2 * c, 4 * c, CANALES_LATENTE]
+        canales = [3, *canales_ocultos(canales_base, lado_latente), CANALES_LATENTE]
         capas: list[nn.Module] = []
         for i, (entrada, salida) in enumerate(zip(canales[:-1], canales[1:], strict=True)):
             capas.append(nn.Conv2d(entrada, salida, kernel_size=4, stride=2, padding=1))
@@ -43,13 +59,15 @@ class Decodificador(nn.Module):
     Cada bloque duplica el lado con upsampling de vecino más cercano y después aplica una
     conv 3×3: así se evitan los artefactos en rejilla de la convolución transpuesta.
     ReLU (con BatchNorm) en los bloques ocultos y `tanh` al final, para devolver valores
-    en [−1, 1], el mismo rango que las imágenes de entrada.
+    en [−1, 1], el mismo rango que las imágenes de entrada. Es el espejo del codificador:
+    con `lado_latente` = 4 o 16 (E3) tiene un bloque más o uno menos.
     """
 
-    def __init__(self, canales_base: int = 64) -> None:
+    def __init__(self, canales_base: int = 64, lado_latente: int = LADO_LATENTE) -> None:
         super().__init__()
-        c = canales_base
-        canales = [CANALES_LATENTE, 4 * c, 2 * c, c]
+        ocultos = canales_ocultos(canales_base, lado_latente)
+        c = ocultos[0]
+        canales = [CANALES_LATENTE, *reversed(ocultos)]
         capas: list[nn.Module] = []
         for entrada, salida in zip(canales[:-1], canales[1:], strict=True):
             capas += [
@@ -185,10 +203,10 @@ class AutoencoderMezcla(nn.Module):
     por el autoencoder, que es lo que se compara con la original en las pérdidas L1 y perceptual.
     """
 
-    def __init__(self, canales_base: int = 64) -> None:
+    def __init__(self, canales_base: int = 64, lado_latente: int = LADO_LATENTE) -> None:
         super().__init__()
-        self.codificador = Codificador(canales_base)
-        self.decodificador = Decodificador(canales_base)
+        self.codificador = Codificador(canales_base, lado_latente)
+        self.decodificador = Decodificador(canales_base, lado_latente)
 
     def reconstruir(self, x: torch.Tensor) -> torch.Tensor:
         return self.decodificador(self.codificador(x))

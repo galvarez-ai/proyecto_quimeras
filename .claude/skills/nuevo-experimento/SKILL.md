@@ -16,7 +16,7 @@ Sigue estos pasos en orden. Si el experimento pedido no está en `docs/plan_expe
 ## 2. Config
 
 - Crea `configs/<id>_<variante>.yaml` partiendo de `configs/base.yaml`. **Cambia un solo factor** respecto a la base (salvo E6, que combina los ganadores).
-- Campos obligatorios, con la misma estructura que `base.yaml`: `experimento`, `variante`, `semilla`; `datos.resolucion` (siempre 128), `datos.aumento`, `datos.lote`; `modelo.canales_base`; `mezcla.modos` (probabilidad de cada modo al entrenar); `perdidas.l1`, `perdidas.perceptual`, `perdidas.adversarial`; `optimizador.*`; `entrenamiento.epocas`. El latente no se configura: es fijo (8×8×256). El modo de fusión de E4 no es un campo de entrenamiento, porque E4 reutiliza los pesos.
+- Campos obligatorios, con la misma estructura que `base.yaml`: `experimento`, `variante`, `semilla`; `datos.resolucion` (siempre 128), `datos.aumento`, `datos.lote`; `modelo.canales_base`, `modelo.lado_latente` (8 salvo en E3, que prueba 4 y 16; siempre 256 canales); `mezcla.modos` (probabilidad de cada modo al entrenar); `perdidas.l1`, `perdidas.perceptual`, `perdidas.adversarial`; `optimizador.*`; `entrenamiento.epocas`. El modo de fusión de E4 no es un campo de entrenamiento, porque E4 reutiliza los pesos.
 - Directorio del experimento: `checkpoints/<experimento>_<variante>_s<semilla>/` (en Colab, dentro de Drive). Ahí quedan `ultimo.pt`, `mejor.pt`, `historial.csv` y `resumen.json`.
 
 ## 3. Prueba de humo local (CPU)

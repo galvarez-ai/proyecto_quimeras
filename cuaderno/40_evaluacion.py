@@ -1,10 +1,10 @@
 # %% [markdown]
-# ### Ejecución: decidir con la validación (E2, E4 y E5)
+# ### Ejecución: decidir con la validación (E2, E3, E4 y E5)
 #
 # Las ablaciones se evalúan con las parejas de **validación**: el test no se mira para
-# decidir nada. E2 compara las pérdidas y E5 el volteo, con la máscara suave. E4 prueba los
-# tres modos de fusión con los pesos del modelo final y elige el de mayor F. Antes se ajusta
-# el clasificador ResNet-18 de la métrica F, solo con train.
+# decidir nada. E2 compara las pérdidas, E3 el lado del latente y E5 el volteo, con la
+# máscara suave. E4 prueba los tres modos de fusión con los pesos del modelo final y elige
+# el de mayor F. Antes se ajusta el clasificador ResNet-18 de la métrica F, solo con train.
 
 # %%
 # Clasificador de la métrica F: si ya existe clasificador.pt (entrenado o descargado) se
@@ -23,6 +23,21 @@ for nombre, variante in ABLACIONES.items():
         "validacion",
         clasificador,
         DISPOSITIVO,
+        variante=variante,
+    )
+
+# E3: el latente de 8×8 es el de e2_b3, que se vuelve a registrar con el nombre de E3
+LATENTES = {"e3_latente4": "latente4", "e2_b3": "latente8", "e3_latente16": "latente16"}
+for nombre, variante in LATENTES.items():
+    evaluar_experimento(
+        nombre,
+        "mascara_suave",
+        parejas_validacion,
+        cache,
+        "validacion",
+        clasificador,
+        DISPOSITIVO,
+        experimento="e3",
         variante=variante,
     )
 

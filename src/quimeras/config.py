@@ -14,7 +14,7 @@ CLASES = ("cat", "dog", "wild")
 # Las tres combinaciones de clases distintas; el orden fija qué animal es A y cuál B
 COMBINACIONES = (("cat", "dog"), ("cat", "wild"), ("dog", "wild"))
 RESOLUCION_ORIGINAL = 512
-RESOLUCION = 128  # única resolución: entrada 128×128×3, latente 8×8×256
+RESOLUCION = 128  # única resolución: entrada 128×128×3
 VALIDACION_POR_CLASE = 500  # sacadas de la carpeta train de Kaggle, estratificado
 PAREJAS_TEST_POR_COMBINACION = 500  # gato-perro, gato-salvaje, perro-salvaje → 1.500
 # Imágenes por carpeta de Kaggle (partición, clase). Si el dataset cambia, inventario() falla.
@@ -29,7 +29,8 @@ RECUENTOS_ESPERADOS = {
 
 # Arquitectura (ver docs/arquitectura.md)
 CANALES_LATENTE = 256
-LADO_LATENTE = 8  # a 128 px
+LADO_LATENTE = 8  # modelo de referencia a 128 px: latente 8×8×256
+LADOS_LATENTE = (4, 8, 16)  # los que prueba E3; la configuración lo elige con modelo.lado_latente
 LADO_SALIDA_DISCRIMINADOR = 15  # a 128 px
 
 # Evaluación

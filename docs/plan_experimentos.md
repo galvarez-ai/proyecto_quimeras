@@ -2,22 +2,23 @@
 
 Todos los modelos se evalúan con las **mismas 1.500 parejas de test** (500 por combinación de clases), guardadas en `results/parejas_test.csv`. Las decisiones se toman con la validación; el test se usa una sola vez, al final.
 
-Los tiempos son **estimaciones para una T4 sin medir**. Cuando se mida uno, sustituid la estimación por el valor real y la fecha.
+Los tiempos marcados como **medido** salen de los `historial.csv` de la ejecución del 4 de diciembre de 2026 en Colab (T4, lote 64, 13.130 imágenes de train). Los tiempos por época medidos con 5 épocas sirven de referencia para los barridos actuales de 20 épocas (E2, E3 y E5 se alargaron el 11 de diciembre). Los demás son estimaciones sin medir: cuando se mida uno, sustituid la estimación por el valor real y la fecha. El detalle de cada ejecución está en `docs/memoria.docx`.
 
 | ID | Qué comparamos | Variantes | Resolución | Coste T4 | Pregunta | Config |
 | --- | --- | --- | --- | --- | --- | --- |
 | E0 | Baselines | Mezcla de píxeles, collage (mitad superior de A, inferior de B) | 128 | 0 | ¿Cuál es el suelo? | `configs/e0_baselines.yaml` |
 | E1 | Modelo A, transferencia de estilo | VGG-19 sobre 300 parejas | 128 | ~1 h | ¿Basta con cambiar la textura? | `configs/e1_estilo.yaml` |
-| E2 | Modelo B, pérdidas | B1 (L1), B2 (+ perceptual), B3 (+ adversarial) | 128 | 3 × ~1 h | ¿Qué aporta cada pérdida? | `configs/e2_*.yaml` |
+| E2 | Modelo B, pérdidas | B1 (L1), B2 (+ perceptual), B3 (+ adversarial) | 128 | 20 épocas: B1 ~12 min, B2 ~37 min, B3 ~43 min (medido: 34, 111 y 130 s/época) | ¿Qué aporta cada pérdida? | `configs/e2_*.yaml` |
+| E3 | Modelo B, tamaño del latente | Lado 4×4, 8×8 y 16×16, siempre con 256 canales; configuración B3 (la de 8×8 es `e2_b3`) | 128 | 2 × ~43 min a 20 épocas (estimado a partir de B3) | ¿Cuánta resolución espacial necesita la mezcla por regiones? | `configs/e3_*.yaml` |
 | E4 | Modelo B, modo de fusión | α global, máscara dura, máscara suave | 128 | 0 (mismos pesos) | ¿Qué fusión se parece más a una quimera? | — |
-| E5 | Modelo B, aumento | Con y sin volteo | 128 | 2 × ~1 h | ¿Ayuda el volteo? | `configs/e5_*.yaml` |
-| E6 | Modelo B final | Mejor configuración | 128 | 1–2 h | Resultado principal del PDF | `configs/e6_final.yaml` |
+| E5 | Modelo B, aumento | Con y sin volteo | 128 | ~43 min sin volteo a 20 épocas (medido: 130 s/época); con volteo = `e2_b3` | ¿Ayuda el volteo? | `configs/e5_*.yaml` |
+| E6 | Modelo B final | Mejor configuración | 128 | Medido: 86 min (40 épocas, 129 s/época) | Resultado principal del PDF | `configs/e6_final.yaml` |
 | E7 | Modelo C, contenido/estilo | Desde cero | 128 | 6–10 h | ¿Compensa el coste? Solo si E6 está cerrado antes del 20 de diciembre | `configs/e7_adain.yaml` |
 | E8 | Referencia preentrenada | StarGAN v2 oficial, solo inferencia | 256 → 128 | ~10 min | ¿A qué distancia estamos del techo? | — |
 
-No hay E3: el antiguo barrido del tamaño del latente se eliminó porque el latente es fijo (8×8×256 con entrada de 128×128×3). Se conserva la numeración para no romper referencias; ver `docs/decisiones.md`.
+E3 se eliminó al fijar el latente en 8×8×256 y se recuperó tras la primera ejecución (ver `docs/decisiones.md`). El modelo de referencia y el resto de experimentos siguen con 8×8. E3 se evalúa en validación con la máscara suave, como E2 y E5.
 
-## Hiperparámetros a explorar (a 128 px, 5 épocas, un factor cada vez)
+## Hiperparámetros a explorar (a 128 px, 20 épocas, un factor cada vez)
 
 | Hiperparámetro | Valores |
 | --- | --- |

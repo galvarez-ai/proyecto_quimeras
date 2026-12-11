@@ -1,0 +1,30 @@
+# E3 · latente 4×4×256. Cambia respecto a base.yaml solo el lado del latente; el 8×8 es e2_b3.
+experimento: e3
+variante: latente4
+semilla: 42
+
+datos:
+  resolucion: 128         # única resolución del proyecto (docs/arquitectura.md)
+  aumento: volteo         # volteo | ninguno
+  lote: 64
+
+modelo:
+  canales_base: 64
+  lado_latente: 4         # latente lado×lado×256 (siempre 256 canales); E3 prueba 4 y 16
+
+mezcla:
+  # Probabilidad de cada modo al sortear M en entrenamiento
+  modos: {alfa: 0.4, mascara_dura: 0.3, mascara_suave: 0.3}
+
+perdidas:
+  l1: 1.0
+  perceptual: 0.1
+  adversarial: 0.1        # 0 → B2 (sin discriminador)
+
+optimizador:
+  lr: 2.0e-4
+  beta1: 0.5
+  beta2: 0.999
+
+entrenamiento:
+  epocas: 20              # barridos de validación; el checkpoint se guarda cada época

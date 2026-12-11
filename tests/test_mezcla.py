@@ -1,5 +1,6 @@
 """Comportamiento fijo de la mezcla z = M·zA + (1 − M)·zB."""
 
+import pytest
 import torch
 
 from quimeras.modelos import mascara_por_filas, mezclar
@@ -88,6 +89,20 @@ def test_mascaras_de_evaluacion():
     assert dura.shape == (1, 1, 8, 8) and set(dura.unique().tolist()) == {0.0, 1.0}
     suave = mascara_evaluacion("mascara_suave", 8)
     assert ((suave > 0) & (suave < 1)).any()
+
+
+@pytest.mark.parametrize("lado", [4, 16])
+def test_mascaras_con_los_lados_de_e3(lado):
+    """E3: las máscaras de entrenamiento y de evaluación se adaptan al lado del latente."""
+    from quimeras.modelos import mascara_evaluacion, sortear_mascaras
+
+    modos = {"alfa": 0.4, "mascara_dura": 0.3, "mascara_suave": 0.3}
+    m = sortear_mascaras(100, modos, lado, torch.Generator().manual_seed(0))
+    assert m.shape == (100, 1, lado, lado) and m.min() >= 0 and m.max() <= 1
+    dura = mascara_evaluacion("mascara_dura", lado)
+    assert dura.shape == (1, 1, lado, lado) and set(dura.unique().tolist()) == {0.0, 1.0}
+    suave = mascara_evaluacion("mascara_suave", lado)
+    assert suave[0, 0, 0, 0] == 1 and suave[0, 0, -1, 0] < 0.5
 
 
 def test_baselines():

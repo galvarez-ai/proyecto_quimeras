@@ -83,3 +83,37 @@ def test_autoencoder_completo_conserva_forma(codificador, decodificador):
     with torch.no_grad():
         reconstruccion = decodificador(codificador(x))
     assert reconstruccion.shape == x.shape
+
+
+class TestLadoDelLatente:
+    """E3: el lado del latente varía (4, 8 o 16) con 256 canales; la imagen sigue siendo 128×128×3."""
+
+    @pytest.mark.parametrize("lado", [4, 8, 16])
+    def test_latente_espacial_de_256_canales(self, lado):
+        with torch.no_grad():
+            z = Codificador(lado_latente=lado).eval()(_entrada(128))
+        assert z.shape == (LOTE, 256, lado, lado)
+
+    @pytest.mark.parametrize("lado", [4, 8, 16])
+    def test_decodificador_devuelve_128px_en_rango(self, lado):
+        with torch.no_grad():
+            x = Decodificador(lado_latente=lado).eval()(torch.randn(LOTE, 256, lado, lado) * 10)
+        assert x.shape == (LOTE, 3, 128, 128)
+        assert x.min() >= -1.0 and x.max() <= 1.0
+
+    @pytest.mark.parametrize("lado", [4, 16])
+    def test_sin_pooling_ni_transpuesta(self, lado):
+        redes = [Codificador(lado_latente=lado), Decodificador(lado_latente=lado)]
+        prohibidas = (
+            nn.modules.pooling._MaxPoolNd,
+            nn.modules.pooling._AvgPoolNd,
+            nn.modules.conv._ConvTransposeNd,
+        )
+        assert not [m for red in redes for m in red.modules() if isinstance(m, prohibidas)]
+
+    @pytest.mark.parametrize("lado", [2, 6, 32])
+    def test_rechaza_lados_fuera_de_e3(self, lado):
+        with pytest.raises(ValueError):
+            Codificador(lado_latente=lado)
+        with pytest.raises(ValueError):
+            Decodificador(lado_latente=lado)

@@ -16,12 +16,12 @@ Responde siempre en castellano de España. El código, los comentarios y los doc
 La especificación completa, con capas, formas y parámetros, está en @docs/arquitectura.md. Lo esencial:
 
 - **Modelo principal B:** autoencoder convolucional con latente espacial **8×8×256** (sin aplanar), mezcla en el latente `z = M·zA + (1−M)·zB` y discriminador **PatchGAN** que solo juzga las mezclas.
-- **Fijo:** entrada 128×128×3 (única resolución, sin copias a 64 px), latente espacial 8×8, mezcla en el latente con matriz M, discriminador solo sobre mezclas, sin pooling (reducción con stride 2).
+- **Fijo:** entrada 128×128×3 (única resolución, sin copias a 64 px), latente espacial de 256 canales (8×8 en todo salvo E3, que prueba 4×4 y 16×16), mezcla en el latente con matriz M, discriminador solo sobre mezclas, sin pooling (reducción con stride 2).
 - **Propuesta ajustable:** kernels, canales, activaciones, normalización, máscaras concretas. Si cambias algo de esto, apúntalo en `docs/decisiones.md`.
 - **Modelos de comparación:** A (transferencia de estilo con VGG-19, sin entrenar) y C (contenido/estilo con AdaIN, solo si sobra tiempo). Baselines: mezcla de píxeles 0,5·A + 0,5·B y collage.
 - El modelo B se construye por pasos: **B1** (L1), **B2** (+ perceptual), **B3** (+ adversarial). Si B3 no converge, B2 es el resultado.
 
-Plan de experimentos E0–E8 (no hay E3: el latente no se varía): `docs/plan_experimentos.md`.
+Plan de experimentos E0–E8 (E3 varía el lado del latente; el resto usa 8×8): `docs/plan_experimentos.md`.
 
 ## Reglas que no se rompen
 

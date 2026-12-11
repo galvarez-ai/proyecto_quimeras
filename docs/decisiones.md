@@ -14,6 +14,18 @@ Formato:
 
 ---
 
+## 2026-12-11 · Barridos de validación a 20 épocas
+- Contexto: en la primera ejecución (5 épocas), la L1 de validación de B1 y B2 seguía bajando en la última época, así que las ablaciones comparaban modelos sin converger.
+- Decisión: E2 (B1, B2 y B3), E3 (latente 4×4 y 16×16) y E5 (sin volteo) pasan a 20 épocas, también en `base.yaml`. Todos a la vez, porque E3 y E5 se comparan con `e2_b3`: si solo cambiara E2, cada comparación mezclaría el factor estudiado con las épocas. Los experimentos ya entrenados se reanudan desde la época 5 con el mismo resultado que entrenar desde cero (cada época se siembra con (semilla, época)). E6 sigue en 40.
+- Alternativas descartadas: 10 épocas (probablemente aún sin converger); 25 épocas (unas 4 h, casi el doble de coste para una ganancia pequeña).
+- Evidencia: `historial.csv` de la ejecución del 4 de diciembre (`docs/memoria.docx`). Coste estimado: unas 3 h 10 min de T4.
+
+## 2026-12-04 · Se recupera E3: lado del latente 4×4, 8×8 y 16×16
+- Contexto: tras la primera ejecución en Colab, el grupo decide recuperar el barrido del tamaño del latente, que se había eliminado al fijar el latente en 8×8×256. Los entrenamientos resultaron mucho más baratos de lo estimado (unos 11 min por variante B3 a 5 épocas), así que caben en el presupuesto.
+- Decisión: E3 varía el lado espacial del latente (4×4, 8×8 y 16×16) a 128 px, siempre con 256 canales, añadiendo o quitando convoluciones con stride 2 (5, 4 o 3) en el codificador y bloques de upsampling en el decodificador. Se entrena con la configuración B3 de `base.yaml`, así que la variante de 8×8 es `e2_b3`, ya entrenada. Se evalúa en validación con la máscara suave, como E2 y E5. El modelo de referencia y todos los demás experimentos siguen con 8×8×256. Sustituye a la parte de E3 de la entrada «Solo 128 px y latente fijo de 8×8».
+- Alternativas descartadas: variar los canales con la rejilla 8×8 fija (cambia menos el diseño, pero no responde a la pregunta original de E3 sobre la granularidad espacial de la mezcla); barrer espacial y canales a la vez (el doble de entrenamientos).
+- Evidencia: pendiente de ejecutar `e3_latente4` y `e3_latente16`.
+
 ## 2026-12-04 · Detalles concretados al implementar el modelo B y la evaluación
 - Contexto: la especificación dejaba como *propuesta* o sin decir varios detalles que el código necesita.
 - Decisión:

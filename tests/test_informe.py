@@ -97,3 +97,20 @@ def test_tablas_informe_separa_test_y_validacion(tmp_path):
     assert "collage" in tablas["comparacion"] and "b1" not in tablas["comparacion"]
     assert "Test" in tablas["comparacion"] and "Validación (E2)" in tablas["ablacion_perdidas"]
     assert (tmp_path / "comparacion.tex").exists()
+
+
+def test_tabla_de_e3_con_los_tres_lados_del_latente():
+    tabla = pd.DataFrame(
+        {
+            "experimento": ["e2", "e3", "e3", "e3"],
+            "variante": ["b3", "latente4", "latente8", "latente16"],
+            "particion": ["validacion"] * 4,
+            "F": [0.1, 0.2, 0.1, 0.3],
+            "KID": [0.1, 0.2, 0.1, 0.05],
+            "L1_rec": [0.1, 0.2, 0.1, 0.05],
+        }
+    )
+    tablas = tablas_informe(tabla)
+    assert "Validación (E3)" in tablas["latente"]
+    assert all(f"latente{lado}" in tablas["latente"] for lado in (4, 8, 16))
+    assert "latente" not in tablas["ablacion_perdidas"]

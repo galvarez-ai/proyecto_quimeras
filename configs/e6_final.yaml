@@ -9,7 +9,8 @@ datos:
   lote: 64
 
 modelo:
-  canales_base: 64        # el latente es fijo, 8×8×256: no se configura
+  canales_base: 64
+  lado_latente: 8         # latente lado×lado×256 (siempre 256 canales); E3 prueba 4 y 16
 
 mezcla:
   # Probabilidad de cada modo al sortear M en entrenamiento
